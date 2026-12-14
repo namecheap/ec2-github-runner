@@ -106476,7 +106476,7 @@ class Config {
       reuseMaxCycles: core.getInput('reuse-max-cycles') || '20',
       reaperStoppedMaxAge: core.getInput('reaper-stopped-max-age') || '1440',
       iamRoleName: core.getInput('iam-role-name'),
-      runnerVersion: core.getInput('runner-version') || '2.338.2',
+      runnerVersion: core.getInput('runner-version') || '2.339.0',
       architecture: core.getInput('architecture') || 'x64',
       httpTokens: core.getInput('http-tokens') || 'required',
       encryptEbs: core.getInput('encrypt-ebs') || 'false',
@@ -106954,6 +106954,7 @@ module.exports = {
 // this table and upstream is caught at code-review time, not at runtime.
 //
 // Sources:
+//   https://github.com/actions/runner/releases/tag/v2.339.0
 //   https://github.com/actions/runner/releases/tag/v2.338.2
 //   https://github.com/actions/runner/releases/tag/v2.338.1
 //   https://github.com/actions/runner/releases/tag/v2.338.0
@@ -106962,6 +106963,8 @@ module.exports = {
 //   https://github.com/actions/runner/releases/tag/v2.335.1
 
 const CHECKSUMS = {
+  'x64-2.339.0':   'f0838d46be1acab720e7d01fdb60ff7b3b5b6c763c3de9d045aadfcbbb4a1599',
+  'arm64-2.339.0': 'e129f0ffb318df105d5bfe077981e1e064fda500be5e9f115574f490d0e21429',
   'x64-2.338.2':   'baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40',
   'arm64-2.338.2': '670adb2f268fe21dcbb58b3db0e0aa9d5b3bddfe2c651481336e561ff86de945',
   'x64-2.338.1':   '08e9ccb3604d2462c24b5e33604dc30810296ca15cc65f23cffd4317eb144c37',
