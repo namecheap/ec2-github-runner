@@ -22,6 +22,9 @@ jobs:
         run: npm ci
       - name: Run linter
         run: npm run lint
+      # Release runs only after this workflow succeeds.
+      - name: Run tests
+        run: npm test
       - name: Package
         run: npm run package
       - name: Attest dist provenance

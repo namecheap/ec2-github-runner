@@ -1,0 +1,16 @@
+name: PR Title Check
+
+# Pull requests are squash-merged with their title as the commit subject, and
+# release-please reads it to pick the next version.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  pr-title:
+    name: PR Title
+    permissions:
+      pull-requests: read
+    uses: namecheap/terraform-provider-workflows/.github/workflows/pr-title.yml@a999875767b285b80f3478eaa5c73c1adb38d7f6 # v1.1.2

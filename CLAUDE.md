@@ -6,6 +6,14 @@
 - **Do not append `Co-Authored-By: Claude …` trailers.** Commits authored by the user via Claude should look like the user's own commits.
 - Bundle related changes into one commit; split unrelated changes into separate commits.
 
+## Releases
+
+release-please opens a release PR after each merge to `main` that needs a release. Merging it creates the `vX.Y.Z` tag and the GitHub release, and moves the major tag (`v4`). Do not create tags or edit `CHANGELOG.md` by hand.
+
+- The PR title becomes the commit subject, and its type decides the version: `fix` is a patch, `feat` is a minor, `!` is a major. Other types do not release.
+- Anything that changes `dist/` or `action.yml` must be `fix` or `feat`, or users never get it.
+- Before you merge the release PR, wait until `Package` and `Release` have finished on `main`. Otherwise the release can have an old `dist/`.
+
 ## Supported OS scope
 
 This action targets **yum-based Linux only** (Amazon Linux 2023 tested baseline; AL2 / RHEL family in principle). The bootstrap in `src/aws.js` hardcodes `yum`, `useradd`, `sudo`, `bash`, and a tmpfs `/tmp` (`mount -o remount,size=1G /tmp`). Debian, Ubuntu, Alpine, and other non-yum distros are explicitly out of scope.

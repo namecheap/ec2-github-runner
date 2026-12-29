@@ -4,7 +4,29 @@ All notable changes to this action are documented here. This project follows
 [Semantic Versioning](https://semver.org/). The moving major tag (e.g. `v4`)
 always points at the latest release in that major line.
 
-## [Unreleased]
+release-please adds new entries from the commit messages. Do not edit them by
+hand before a release.
+
+## [4.1.1] - 2026-12-28
+
+A newer bundled runner. No behaviour change to the action's inputs or outputs.
+
+### Fixed
+
+- **Default `actions/runner` bumped to 2.339.1** (#94, #95, via `bump-runner`).
+  A launch that does not pin `runner-version` gets the newer agent and its
+  pinned-checksum verification. Update if you are on v4.0.3 or earlier: GitHub
+  stopped sending jobs to its bundled runner 2.337.0 on 2026-12-25, so launches
+  end in the registration timeout.
+
+### Security
+
+- Dev dependency `glob` overridden to `^14.0.6` for Dependabot alerts (#93).
+
+### Internal
+
+- Dev-dependency bumps: `cross-spawn` 7.0.6 -> 7.1.2 (#91) and `minimatch`
+  11.0.9 -> 11.0.10 (#92).
 
 ## [4.1.0] - 2026-11-20
 
