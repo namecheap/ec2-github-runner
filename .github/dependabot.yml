@@ -1,0 +1,34 @@
+version: 2
+updates:
+  # Runtime dependencies are bundled into dist/, so their bumps are `fix` and
+  # release-please releases them. Dev dependencies are not in the bundle.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Compromised releases are usually pulled within days. Security updates
+    # do not wait.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
+    groups:
+      dev-dependencies:
+        dependency-type: development
+
+  # Used only by the workflows of this repository, so no release.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - '*'

@@ -1,0 +1,78 @@
+name: Release
+
+# release-please keeps a release PR open with everything merged since the last
+# release. Merging that PR creates the vX.Y.Z tag and the GitHub release, and
+# moves the major tag (v4) to it.
+on:
+  # After Package, so that dist/ on main is already rebuilt. Safe use of
+  # workflow_run: nothing is checked out, GITHUB_TOKEN has no permissions, and
+  # the job accepts only successful runs from this repository, not from forks.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Package]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release-please:
+    name: Release Please
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    # Holds the App key. Only main can use it.
+    environment: release
+    steps:
+      # Checks do not start on pull requests opened with GITHUB_TOKEN, and only
+      # this App may create v* tags.
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Release Please
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: .release-please-config.json
+          manifest-file: .release-please-manifest.json
+          token: ${{ steps.app-token.outputs.token }}
+
+      # Runs every time, not only after a release, so the next run repairs a
+      # tag that failed to move.
+      - name: Point the major tag at the latest release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          latest=$(gh release view --json tagName --jq .tagName)
+          if [[ ! "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unexpected tag of the latest release: $latest"
+            exit 1
+          fi
+          major=${latest%%.*}
+          sha=$(gh api "repos/$GH_REPO/commits/$latest" --jq .sha)
+          # Lists all tags that start with the name (v4, v4.0.0, ...), and
+          # returns an empty list instead of an error for a new major version.
+          exists=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$major" \
+            --jq "any(.[]; .ref == \"refs/tags/$major\")")
+          if [ "$exists" = false ]; then
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$major" -f sha="$sha" --silent
+            echo "Created $major at $latest ($sha)"
+          elif [ "$(gh api "repos/$GH_REPO/commits/$major" --jq .sha)" = "$sha" ]; then
+            echo "$major is already at $latest ($sha)"
+          else
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$major" -f sha="$sha" -F force=true --silent
+            echo "Moved $major to $latest ($sha)"
+          fi
